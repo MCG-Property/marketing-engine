@@ -1,0 +1,57 @@
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: "23 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: none
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Query the database once
+        working-directory: ${{ runner.temp }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          npm init -y >/dev/null
+          npm install --silent --no-audit --no-fund pg@8.23.1
+          node --input-type=module <<'EOF'
+          import pg from 'pg'
+
+          function redact(value) {
+            return String(value)
+              .replace(/postgres(?:ql)?:\/\/\S+/gi, '[redacted-url]')
+              .replace(/password[=:]\s*\S+/gi, 'password=redacted')
+          }
+
+          const url = process.env.DATABASE_URL
+          if (!url) {
+            console.error('DATABASE_URL secret is missing')
+            process.exit(1)
+          }
+
+          const ssl = url.includes('supabase') ? { rejectUnauthorized: false } : undefined
+          const pool = new pg.Pool({
+            connectionString: url,
+            max: 1,
+            ssl,
+            connectionTimeoutMillis: 15000,
+          })
+
+          try {
+            const result = await pool.query('select 1 as ok')
+            if (result.rows[0]?.ok !== 1) throw new Error('unexpected result')
+            console.log('keepalive ok')
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'query failed'
+            console.error(redact(message))
+            process.exit(1)
+          } finally {
+            await pool.end()
+          }
+          EOF
