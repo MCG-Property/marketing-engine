@@ -6,11 +6,11 @@
 
 ## Current Status
 
-- Milestones 3, 4, and 5 were accepted on 2026-11-20. Publishing stays closed. The dashboard is on https://marketing-engine-bice-gamma.vercel.app behind Vercel Authentication for all deployments. Microsoft login is still later. The final checklist is open. Production is not ready.
+- Milestones 3, 4, and 5 were accepted on 2026-11-20. Publishing stays closed. The dashboard is on https://marketing-engine-bice-gamma.vercel.app with Vercel Authentication off. The staff pages match the design export. Page views do not call Facebook, Instagram, or the droplet. Microsoft login is still later. The final checklist is open. Production is not ready.
 
 ## Project Phase
 
-- Phase 5 dashboard, handover, and closure. Accepted on 2026-11-20. Publishing stays closed. The Vercel production alias is behind Vercel login. Microsoft login is still later.
+- Phase 5 dashboard, handover, and closure. Accepted on 2026-11-20. Publishing stays closed. The Vercel production alias opens without login. Microsoft login is still later.
 
 ## Active Plan
 
@@ -54,6 +54,10 @@
 - `docs/decisions/0003-hermes-draft-profile.md`
 - `docs/prompts/marketingprojectlead.md`
 - `src/dashboard/`
+- `src/dashboard/look.ts`
+- `src/approval/bridge.ts`
+- `src/intelligence/suggest.ts`
+- `scripts/suggest-draft.py`
 - `src/community/`
 - `docs/workstreams/20261120-mcg-marketing-automation/manifest.md`
 
@@ -70,6 +74,16 @@
 - 2026-11-20 env split: writing `.env` was rejected by the fail-closed secret-file policy. `.env.example` was left unchanged so the only on-disk copy was not deleted. No secret values were copied into this file.
 - 2026-11-20 Supabase link: CLI can see `mcg-marketing-engine` (`frisxbknytwpgaqizthl`). Repo link stores the session pooler host in `supabase/.temp/pooler-url` with no password. A second attempt to write `.env` was rejected. No secret values were copied into this file.
 - 2026-11-20 migration apply: local Supabase config and `supabase/migrations/20261120025022_foundation.sql` were created from `db/migrations/001_foundation.sql`. `supabase db push --linked` was rejected by the fail-closed remote-mutation hook. The worker entry is `npm run worker` (local process, A$0). It was not started. `npm test` 28 passed. `npm run typecheck` exit 0. Phase 1 was already implemented and was not rebuilt.
+- 2026-11-29 Supabase keepalive: one daily `select 1` from GitHub Actions. Manual run `46231903133` logged `keepalive ok`. Publishing stayed off. The worker was not started.
+- 2026-11-29 Dashboard pages: Today, Content, Approvals, Enquiries, Reviews, Visibility, and Performance are separate pages. Side-panel choices open their own page. Visibility compares a saved detail with what a public page shows. The header is the text MCG Property, with no logo. Dashboard, inbox, community, and metrics tests passed 24. `tsc --noEmit` exit 0. The change is not deployed. Publishing stayed off. The worker was not started.
+- 2026-11-29 Content is one topic generator. Generate sends a new still prompt to the profile image model. One JPEG came back from that model. Approvals can list Hermes WhatsApp requests when the dashboard runs on this Mac. Publishing stayed off. The worker was not started. The local dashboard is running for generation. The change is not deployed.
+- 2026-11-29 Approvals inbox: Hermes can POST and GET `/approvals/inbox` on the deployed site with `APPROVAL_BRIDGE_SECRET`. The page records Y, N, or replacement text. Dashboard tests passed 12. `tsc --noEmit` exit 0. The migration was not applied. The site was not deployed. Publishing stayed off. The worker was not started.
+- 2026-11-30 Approvals migration `20261129070400` is on `mcg-marketing-engine`. Production deployment `dpl_3G4GUkTjJjKJ5Xs4JSkr29nVwKAw` is Ready and aliased to `https://marketing-engine-bice-gamma.vercel.app`. `APPROVAL_BRIDGE_SECRET` is set on Vercel Production and on the Hermes profile. The Hermes profile does not have the Vercel protection bypass. Anonymous inbox requests redirect to Vercel login. Publishing stayed off. The worker was not started. The change is not committed.
+- 2026-11-30 WhatsApp transcript is on the approvals page. Migration `20261130001838` is applied. Production deployment `dpl_AKM3kXMSiTFRqGMPoFY7G84hCKQS` is Ready. Four stored WhatsApp lines were copied. Publishing stayed off. The worker was not started. The change is not committed.
+- 2026-11-30 A six-hour draft is scheduled on the Hermes machine. One cycle posted approval `d144cc` for Facebook and Instagram and stored a JPEG still. Enquiry check returned 16 threads and drafted none. Migration `20261130010348` is applied. Production deployment `dpl_H8ch15mbQTT25swcPjZKajuRstq4` is Ready. Reviews stay manual. Ads are not connected. Publishing stayed off. The worker was not started. The change is not committed.
+- 2026-11-30 Enquiries can send a reply typed on the page to Facebook or Instagram. The inbox list and the open thread scroll. An unattended reply still does not send. Publishing stayed off. The worker was not started. The change is not committed.
+- 2026-11-30 The staff dashboard uses the light sidebar layout. Pages are Today, Content, Approvals, Inbox, Reviews, Visibility, Results, Ads, AI crew, and Settings. Posting stays off. Ads stay disconnected. Production deployment `dpl_AqGisGB4UTxub8zfodLeJtFschF1` is Ready. The change is not committed.
+- 2026-11-30 The staff pages were redrawn from the design export. A page view no longer waits on Facebook, Instagram, or the droplet. Production deployment `dpl_7TNgNCebpCN8dnKeNpEiSZJqTmDQ` is Ready and aliased to `https://marketing-engine-bice-gamma.vercel.app`. Vercel Authentication stays off. The public Inbox is the design sample and does not show live customer threads. Publishing stayed off. The worker was not started. The change is not committed.
 
 ## Decisions and Assumptions
 
@@ -84,11 +98,13 @@
 
 ## Current Working State
 
-- Phase 0 through phase 2 code, plans, and role handoffs are committed on `main`. Not deployed.
+- Phase 0 through the staff dashboard, approval bridge, and page lock are committed on `main`. Publishing stays closed.
 
 ## Next Actions
 
-- Vercel Authentication covers all deployments. The production alias serves the dashboard after login. Publishing stays off. Do not start the worker. GA4 and Google reviews still wait on MCG details.
+- Vercel Authentication is off so MCG can open the dashboard. Publishing stays off. Do not start the worker. GA4 and Google reviews still wait on MCG details.
+- The Supabase keepalive workflow runs one database query a day. A Business Profile API support case is open. Do not submit another application and do not build the Google client while access is unapproved.
+- Production is deployment `dpl_7TNgNCebpCN8dnKeNpEiSZJqTmDQ` at `https://marketing-engine-bice-gamma.vercel.app`. Vercel Authentication is off. The staff pages match the design export. A page view does not call Facebook, Instagram, or the droplet. Approvals still reads stored approval requests. A Facebook and Instagram draft is prepared every six hours and waits on Approvals. The public Inbox is the design sample, so it does not load a live customer thread. An unattended reply is not sent. Google reviews stay manual. Ads are not connected. Publish stays disabled. The public site stays on Limecube. The dashboard also opens at `https://marketing.mcgproperty.com.au` and asks for the password stored as `DASHBOARD_PASSWORD` on Vercel. Do not copy that value into the repo. Do not change the apex, www, MX, or nameservers. Production is deployment `dpl_DDu4nPRcEjgvARivXLPoSKahocC4`. This deploy is recorded on `main`.
 - Do not declare production ready. The open list is `docs/plans/final_implementation_checklist.md`.
 - Do not implement live publishing. The phase 3 plan keeps the kill switch off and does not call Buffer or Meta.
 - Do not turn publishing on or start the worker.
@@ -96,4 +112,4 @@
 
 ## Last Updated
 
-- 2026-11-20 — Vercel project found and protected by Vercel login. Agent production deploy was blocked. Retainer declined. GA4 and Google reviews stay open.
+- 2026-12-01 — The staff dashboard, approval bridge, chat, media, and page lock are committed on `main`. `https://marketing.mcgproperty.com.au` asks for a password before any staff page. The value is only in the Vercel production environment. Vercel Authentication stays off. Posting stays off. Production is `dpl_DDu4nPRcEjgvARivXLPoSKahocC4`.

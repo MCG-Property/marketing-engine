@@ -33,7 +33,7 @@ test('a blank metric stays zero and only the saved channel is manual', async () 
   assert.equal(row.engagement, 0)
   assert.equal(row.source, 'manual')
   assert.throws(() => parseManualMetric(new URLSearchParams('date=2026-11-01&channel=facebook&posts=1.5')))
-  const page = renderDashboard(undefined, undefined, [], { reviews: [], checks: [] }, [row])
+  const page = renderDashboard(undefined, undefined, [], { reviews: [], checks: [] }, [row], 'performance')
   assert.match(page, /<li>Facebook 2026-11-01: posts 2, reach 0, engagement 0\. Source manual\.<\/li>/)
   assert.match(page, /<li>Instagram: no posts or reach yet<\/li>/)
   if (process.env.DATABASE_URL) return
