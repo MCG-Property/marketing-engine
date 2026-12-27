@@ -359,8 +359,8 @@ const CHAT_SCRIPT = `<script>
 async function refreshWhatsApp() {
   const log = document.getElementById('whatsapp-log')
   if (!log) return
-  const response = await fetch('/approvals/chat')
-  if (!response.ok) return
+  const response = await fetch('/approvals/chat', {signal: AbortSignal.timeout(15000)})
+  if (!response.ok) throw new Error('Chat unavailable')
   const body = await response.json()
   const lines = Array.isArray(body.lines) ? body.lines : []
   log.replaceChildren()
@@ -381,7 +381,24 @@ async function refreshWhatsApp() {
     log.append(article)
   }
 }
-setInterval(refreshWhatsApp, 3000)
+let chatTimer, refreshing = false, failures = 0
+let lastActive = Date.now(), lastAttempt = Date.now()
+async function pollChat() {
+  clearTimeout(chatTimer)
+  if (document.hidden || !navigator.onLine || refreshing || Date.now() - lastActive >= 300000) return
+  const delay = Math.min(240000, 30000 * 2 ** failures) - (Date.now() - lastAttempt)
+  if (delay > 0) { chatTimer = setTimeout(pollChat, delay); return }
+  refreshing = true
+  lastAttempt = Date.now()
+  try { await refreshWhatsApp(); failures = 0 }
+  catch { failures = Math.min(failures + 1, 3) }
+  finally { refreshing = false; chatTimer = setTimeout(pollChat, 30000 * 2 ** failures) }
+}
+function resumeChat() { lastActive = Date.now(); pollChat() }
+for (const event of ['pointerdown', 'keydown', 'focus', 'online', 'pageshow']) window.addEventListener(event, resumeChat)
+document.addEventListener('visibilitychange', resumeChat)
+window.addEventListener('pagehide', () => clearTimeout(chatTimer))
+pollChat()
 </script>`
 
 function approvalsPage(input: LookInput): string {
